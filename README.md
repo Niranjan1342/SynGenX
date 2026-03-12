@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ## SynGenX
 
 **SynGenX** is an ML-based intelligent synthetic database generation and validation platform.
@@ -33,4 +34,8 @@ Copy these templates and fill with your Supabase project values:
 3. Upload + Supabase storage integration
 4. FastAPI ML engine modules
 5. End-to-end wiring across services
+=======
+# SynGenX
+ML based intelligent synthetic dataset generation and validation platform
+>>>>>>> d38f3e66ad0f49f2df02b1a5036de67d19b28df7
 
