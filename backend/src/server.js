@@ -34,7 +34,11 @@ app.use((err, req, res, next) => {
   // eslint-disable-next-line no-console
   console.error(err);
   const status = err?.statusCode && Number.isFinite(err.statusCode) ? err.statusCode : 500;
-  res.status(status).json({ ok: false, error: err?.message ?? 'Internal server error' });
+  res.status(status).json({
+    ok: false,
+    error: err?.message ?? 'Internal server error',
+    ...(err?.details ? { details: err.details } : {}),
+  });
 });
 
 app.listen(env.PORT, () => {

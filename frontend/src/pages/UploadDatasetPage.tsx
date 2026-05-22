@@ -5,7 +5,10 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Select } from '../components/ui/Select'
 import { Badge } from '../components/ui/Badge'
-import { api } from '../lib/api'
+import { api, getApiErrorMessage, trainApi } from '../lib/api'
+import { ErrorAlert } from '../components/ErrorAlert'
+import { LoadingState } from '../components/LoadingState'
+import { ProgressBar } from '../components/ui/ProgressBar'
 import type { UploadDatasetResponse } from '../lib/types'
 import { DataTable } from '../components/DataTable'
 import { bumpRefresh, setSelectedDatasetId } from '../lib/appState'
@@ -54,6 +57,25 @@ export function UploadDatasetPage() {
     if (f) onFileSelected(f)
   }
 
+  async function saveTarget() {
+    if (!datasetId || !targetColumn) return
+    setError(null)
+    try {
+      const resp = await api.patch<{ ok: boolean; error?: string }>(
+        `/datasets/${datasetId}/target`,
+        { targetColumn },
+      )
+      if (!resp.data.ok) {
+        setError(resp.data.error ?? 'Failed to save target column')
+        return
+      }
+      bumpRefresh()
+    } catch (e) {
+      console.error('[Upload] save target failed', e)
+      setError(getApiErrorMessage(e, 'Failed to save target column'))
+    }
+  }
+
   async function upload() {
     if (!file) return
     setUploading(true)
@@ -89,8 +111,8 @@ export function UploadDatasetPage() {
       }
       setProgress(100)
       bumpRefresh()
-    } catch (e: any) {
-      setError(e?.response?.data?.error ?? e?.message ?? 'Upload failed')
+    } catch (e) {
+      setError(getApiErrorMessage(e, 'Dataset upload failed'))
     } finally {
       setUploading(false)
     }
@@ -105,7 +127,7 @@ export function UploadDatasetPage() {
     setSyntheticError(null)
     setSyntheticMessage(null)
     try {
-      const resp = await api.post('/generate-synthetic-data', {
+      const resp = await trainApi.post('/generate-synthetic-data', {
         datasetId,
         rows: syntheticRows,
       })
@@ -134,8 +156,11 @@ export function UploadDatasetPage() {
       } catch {
         // ignore
       }
-    } catch (e: any) {
-      setSyntheticError(e?.response?.data?.error ?? e?.message ?? 'Synthetic generation failed')
+    } catch (e) {
+      const msg = getApiErrorMessage(e, 'Synthetic generation failed')
+      setSyntheticError(
+        msg.toLowerCase().includes('timeout') ? 'Synthetic generation timed out. Try fewer rows.' : msg,
+      )
     } finally {
       setGenerating(false)
     }
@@ -160,7 +185,7 @@ export function UploadDatasetPage() {
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={onDrop}
-            className="group grid min-h-[240px] place-items-center rounded-2xl border border-dashed border-white/15 bg-black/10 p-6 text-center hover:bg-white/5"
+            className="group grid min-h-[200px] place-items-center rounded-2xl border border-dashed border-white/15 bg-black/10 p-6 text-center transition-all duration-300 hover:border-indigo-400/30 hover:bg-white/5 sm:min-h-[240px]"
           >
             <div className="max-w-md">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-indigo-500/15 ring-1 ring-indigo-500/25">
@@ -197,21 +222,19 @@ export function UploadDatasetPage() {
                 </Button>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <Button type="button" onClick={upload} disabled={uploading}>
-                  {uploading ? 'Uploading…' : 'Upload to Supabase'}
+                <Button type="button" onClick={upload} loading={uploading} disabled={uploading}>
+                  {uploading ? 'Uploading dataset…' : 'Upload to Supabase'}
                 </Button>
                 {datasetId ? <Badge tone="success">Saved: {datasetId.slice(0, 8)}…</Badge> : null}
-                {error ? <Badge tone="danger">{error}</Badge> : null}
               </div>
-              <div className="mt-3">
-                <div className="h-2 w-full rounded-full bg-white/10">
-                  <div
-                    className="h-2 rounded-full bg-indigo-500 transition-all"
-                    style={{ width: `${progress}%` }}
-                  />
+              {uploading ? (
+                <div className="mt-3">
+                  <ProgressBar value={progress} label="Upload progress" />
                 </div>
-                <div className="mt-2 text-xs text-white/45">{progress}%</div>
-              </div>
+              ) : null}
+              {error ? (
+                <ErrorAlert className="mt-3" title="Dataset upload failed" message={error} onRetry={upload} />
+              ) : null}
               <div className="mt-3 text-xs text-white/45">
                 If you see “Supabase is not configured”, fill `backend/.env` and ensure buckets + tables exist.
               </div>
@@ -256,11 +279,16 @@ export function UploadDatasetPage() {
                 </option>
               ))}
             </Select>
-            <Button type="button" variant="secondary" disabled={!file || !targetColumn || uploading} onClick={upload}>
-              Save target (re-upload metadata)
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={!datasetId || !targetColumn || uploading}
+              onClick={saveTarget}
+            >
+              Save target column
             </Button>
             <div className="text-xs text-white/45">
-              This sets `target_column` during upload. In Step 5 we’ll support updating without re-upload.
+              Saves the target for AutoML without re-uploading the CSV.
             </div>
           </CardContent>
         </Card>
@@ -311,13 +339,21 @@ export function UploadDatasetPage() {
                   ))}
                 </div>
               </div>
+              {generating ? (
+                <LoadingState
+                  message="Generating Synthetic Data…"
+                  submessage="CTGAN generation and AutoML may take several minutes."
+                  indeterminate
+                />
+              ) : null}
               <Button
                 type="button"
+                loading={generating}
                 disabled={!datasetId || generating}
                 onClick={generateSynthetic}
               >
                 <Sparkles className="h-4 w-4" />
-                {generating ? 'Generating & training…' : 'Generate synthetic & train models'}
+                {generating ? 'Generating Synthetic Data…' : 'Generate synthetic & train models'}
               </Button>
               <Button
                 type="button"
@@ -329,8 +365,18 @@ export function UploadDatasetPage() {
               >
                 Download Synthetic Dataset
               </Button>
-              {syntheticMessage ? <div className="text-xs text-emerald-200/90">{syntheticMessage}</div> : null}
-              {syntheticError ? <div className="text-xs text-rose-200/90">{syntheticError}</div> : null}
+              {syntheticMessage ? (
+                <div className="animate-fade-in rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">
+                  {syntheticMessage}
+                </div>
+              ) : null}
+              {syntheticError ? (
+                <ErrorAlert
+                  title="Synthetic generation failed"
+                  message={syntheticError}
+                  onRetry={generateSynthetic}
+                />
+              ) : null}
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
               <Badge>missing values</Badge>

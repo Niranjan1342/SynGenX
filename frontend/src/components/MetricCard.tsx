@@ -9,7 +9,7 @@ export function MetricCard(props: {
 }) {
   const { label, value, hint, icon } = props
   return (
-    <Card>
+    <Card className="hover:-translate-y-0.5">
       <CardContent className="flex items-start justify-between gap-4 pt-5">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-white/50">{label}</div>

@@ -11,7 +11,7 @@ import { UploadDatasetPage } from './pages/UploadDatasetPage'
 
 function App() {
   return (
-    <div className="h-full p-3 md:p-6">
+    <div className="h-full min-h-0 p-2 sm:p-3 md:p-6">
       <Routes>
         <Route
           path="/"

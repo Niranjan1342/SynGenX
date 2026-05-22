@@ -165,6 +165,11 @@ async def generate_report(
         synthetic_validation=synthetic_validation,
         model_results=model_results,
         insights=insights,
+        filename=file.filename,
+        target_column=target_column,
+        column_names=[str(c) for c in cleaned.columns.tolist()],
+        cleaning_summary=cleaning_summary,
+        analytics=analytics,
     )
     pdf_bytes = generate_pdf(payload)
     b64 = base64.b64encode(pdf_bytes).decode("ascii")

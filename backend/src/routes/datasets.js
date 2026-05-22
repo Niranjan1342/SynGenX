@@ -15,6 +15,8 @@ import {
   aiTrainModels,
   aiValidateSynthetic,
 } from '../util/aiClient.js';
+import { aiErrorMessage, aiErrorStatus } from '../util/axiosError.js';
+import { columnNamesFromDataset, parseBody } from '../util/validate.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -157,7 +159,7 @@ datasetsRouter.get('/datasets', async (req, res, next) => {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
       .from('datasets')
-      .select('id, created_at, filename, row_count, column_count, target_column, status')
+      .select('id, created_at, filename, row_count, column_count, columns, target_column, status')
       .order('created_at', { ascending: false })
       .limit(50);
     if (error) return res.status(502).json({ ok: false, error: error.message });
@@ -345,24 +347,101 @@ datasetsRouter.post('/generate-synthetic-data', async (req, res, next) => {
   }
 });
 
+datasetsRouter.patch('/datasets/:id/target', async (req, res, next) => {
+  try {
+    const { id } = z.object({ id: z.string().uuid('Invalid dataset id') }).parse(req.params);
+    const { targetColumn } = parseBody(
+      z.object({
+        targetColumn: z.string().min(1, 'targetColumn is required'),
+      }),
+      req.body,
+    );
+
+    const supabase = getSupabaseAdmin();
+    const { data: dataset, error: dsError } = await supabase
+      .from('datasets')
+      .select('id, columns')
+      .eq('id', id)
+      .maybeSingle();
+    if (dsError) return res.status(502).json({ ok: false, error: dsError.message });
+    if (!dataset) return res.status(404).json({ ok: false, error: 'Dataset not found' });
+
+    const colNames = columnNamesFromDataset(dataset);
+    if (colNames.length && !colNames.includes(targetColumn)) {
+      return res.status(400).json({
+        ok: false,
+        error: `Target column "${targetColumn}" is not in this dataset`,
+        details: { availableColumns: colNames },
+      });
+    }
+
+    const { error: updateError } = await supabase
+      .from('datasets')
+      .update({ target_column: targetColumn, updated_at: new Date().toISOString() })
+      .eq('id', id);
+    if (updateError) return res.status(502).json({ ok: false, error: updateError.message });
+
+    return res.json({ ok: true, target_column: targetColumn });
+  } catch (err) {
+    next(err);
+  }
+});
+
 datasetsRouter.post('/train-models', async (req, res, next) => {
   try {
-    const BodySchema = z.object({
-      datasetId: z.string().uuid(),
-      nTrials: z.coerce.number().int().min(1).max(50).default(15),
+    const { datasetId, targetColumn: targetColumnBody, nTrials } = parseBody(
+      z.object({
+        datasetId: z.string().uuid('datasetId must be a valid UUID'),
+        targetColumn: z.string().min(1).optional(),
+        nTrials: z.coerce.number().int().min(1).max(50).default(15),
+      }),
+      req.body,
+    );
+
+    // eslint-disable-next-line no-console
+    console.log('[train-models] request', {
+      datasetId,
+      nTrials,
+      targetColumn: targetColumnBody ?? null,
     });
-    const { datasetId, nTrials } = BodySchema.parse(req.body ?? {});
+
     const supabase = getSupabaseAdmin();
 
     const { data: dataset, error: dsError } = await supabase
       .from('datasets')
-      .select('id, filename, storage_bucket, storage_path, target_column')
+      .select('id, filename, storage_bucket, storage_path, target_column, columns')
       .eq('id', datasetId)
       .maybeSingle();
     if (dsError) return res.status(502).json({ ok: false, error: dsError.message });
     if (!dataset) return res.status(404).json({ ok: false, error: 'Dataset not found' });
-    if (!dataset.target_column) {
-      return res.status(400).json({ ok: false, error: 'Target column is not set for this dataset' });
+
+    const colNames = columnNamesFromDataset(dataset);
+    const targetColumn = (targetColumnBody || dataset.target_column || '').trim();
+    if (!targetColumn) {
+      return res.status(400).json({
+        ok: false,
+        error:
+          'Target column is required. Select a target on the Model Training page or set it when uploading.',
+        details: { field: 'targetColumn', availableColumns: colNames },
+      });
+    }
+    if (colNames.length && !colNames.includes(targetColumn)) {
+      return res.status(400).json({
+        ok: false,
+        error: `Target column "${targetColumn}" is not in this dataset`,
+        details: { field: 'targetColumn', availableColumns: colNames },
+      });
+    }
+
+    if (targetColumn !== dataset.target_column) {
+      const { error: targetUpdateError } = await supabase
+        .from('datasets')
+        .update({ target_column: targetColumn, updated_at: new Date().toISOString() })
+        .eq('id', datasetId);
+      if (targetUpdateError) {
+        // eslint-disable-next-line no-console
+        console.warn('[train-models] failed to persist target_column', targetUpdateError);
+      }
     }
 
     const download = await supabase.storage.from(dataset.storage_bucket).download(dataset.storage_path);
@@ -370,7 +449,19 @@ datasetsRouter.post('/train-models', async (req, res, next) => {
     const arrayBuffer = await download.data.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const aiResult = await aiTrainModels(buffer, dataset.filename, dataset.target_column, nTrials);
+    let aiResult;
+    try {
+      aiResult = await aiTrainModels(buffer, dataset.filename, targetColumn, nTrials);
+    } catch (aiErr) {
+      // eslint-disable-next-line no-console
+      console.error('[train-models] AI engine error', {
+        datasetId,
+        status: aiErr?.response?.status,
+        data: aiErr?.response?.data,
+      });
+      const status = aiErrorStatus(aiErr);
+      return res.status(status).json({ ok: false, error: aiErrorMessage(aiErr) });
+    }
     if (!aiResult?.ok) {
       return res.status(502).json({ ok: false, error: 'AI engine failed to train models' });
     }

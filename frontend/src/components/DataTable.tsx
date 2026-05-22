@@ -14,8 +14,8 @@ export function DataTable<T extends { id: string }>(props: {
   const { columns, rows } = props
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10">
-      <table className="w-full border-collapse">
+    <div className="overflow-x-auto rounded-2xl border border-white/10">
+      <table className="w-full min-w-[480px] border-collapse">
         <thead className="bg-white/5">
           <tr>
             {columns.map((c, idx) => (

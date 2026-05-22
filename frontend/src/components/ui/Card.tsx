@@ -7,6 +7,8 @@ export function Card(props: HTMLAttributes<HTMLDivElement>) {
     <div
       className={cn(
         'rounded-2xl border border-white/10 bg-white/5 shadow-soft backdrop-blur',
+        'transition-all duration-300 ease-out',
+        'hover:border-white/15 hover:bg-white/[0.07] hover:shadow-card',
         className,
       )}
       {...rest}

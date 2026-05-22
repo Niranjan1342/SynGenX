@@ -1,5 +1,7 @@
 ## SynGenX AI Engine (FastAPI)
 
+> **Full project setup (Supabase, backend, frontend):** see [../README.md](../README.md)
+
 This service performs:
 
 - data cleaning automation

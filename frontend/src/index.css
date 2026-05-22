@@ -1,12 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
     "Apple Color Emoji", "Segoe UI Emoji";
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+
+  /* Native <select> dropdown list (option popup) */
+  --select-option-bg: #0f172a;
+  --select-option-text: #f1f5f9;
+  --select-option-border: #334155;
+  --select-option-hover-bg: #312e81;
+  --select-option-hover-text: #ffffff;
+  --select-option-selected-bg: #4338ca;
+  --select-option-selected-text: #ffffff;
+  --select-option-disabled-text: #94a3b8;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --select-option-bg: #ffffff;
+    --select-option-text: #0f172a;
+    --select-option-border: #cbd5e1;
+    --select-option-hover-bg: #eef2ff;
+    --select-option-hover-text: #1e1b4b;
+    --select-option-selected-bg: #4f46e5;
+    --select-option-selected-text: #ffffff;
+    --select-option-disabled-text: #64748b;
+  }
 }
 
 html,
@@ -24,5 +46,232 @@ body {
 
 ::selection {
   background: rgba(99, 102, 241, 0.35);
+}
+
+/* Global native select / dropdown option list readability */
+select,
+.syngenx-select {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup,
+.syngenx-select option,
+.syngenx-select optgroup {
+  background-color: var(--select-option-bg);
+  color: var(--select-option-text);
+}
+
+select option:checked,
+.syngenx-select option:checked {
+  background-color: var(--select-option-selected-bg);
+  color: var(--select-option-selected-text);
+}
+
+select option:hover,
+.syngenx-select option:hover {
+  background-color: var(--select-option-hover-bg);
+  color: var(--select-option-hover-text);
+}
+
+select option:focus,
+.syngenx-select option:focus {
+  background-color: var(--select-option-hover-bg);
+  color: var(--select-option-hover-text);
+  outline: none;
+}
+
+select option:disabled,
+.syngenx-select option:disabled {
+  color: var(--select-option-disabled-text);
+}
+
+@media (prefers-color-scheme: light) {
+  select,
+  .syngenx-select {
+    color-scheme: light;
+  }
+}
+
+/* Lightweight UI animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chart-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.45s ease-out forwards;
+}
+
+.animate-page-enter {
+  animation: page-enter 0.4s ease-out forwards;
+}
+
+.animate-modal-in {
+  animation: modal-in 0.3s ease-out forwards;
+}
+
+.animate-chart-in {
+  animation: chart-in 0.65s ease-out forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.animate-progress-indeterminate {
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-in-up,
+  .animate-page-enter,
+  .animate-modal-in,
+  .animate-chart-in,
+  .animate-shimmer,
+  .animate-progress-indeterminate {
+    animation: none;
+  }
+}
+
+/* In-app report preview (PDF-style layout) */
+.report-document {
+  font-feature-settings: 'kern' 1;
+  line-height: 1.55;
+}
+
+.report-header {
+  letter-spacing: -0.02em;
+}
+
+.report-section {
+  margin-bottom: 2rem;
+}
+
+.report-section-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(165, 180, 252, 0.95);
+}
+
+.report-section-body {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.report-table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.report-table th,
+.report-table td {
+  padding: 0.65rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-table th {
+  width: 38%;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.report-table td {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.report-table tr:first-child th,
+.report-table tr:first-child td {
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+}
+
+.report-table tr:last-child th,
+.report-table tr:last-child td {
+  border-bottom-left-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
 }
 

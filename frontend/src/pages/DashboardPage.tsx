@@ -1,11 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Activity, Database, ShieldCheck, Sparkles } from 'lucide-react'
-import { api, type ApiHealth } from '../lib/api'
+import { Activity, Database, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
+import { api, getApiErrorMessage, type ApiHealth } from '../lib/api'
+import { axisTick, chartMargins, CHART_COLORS, tooltipLabelStyle, tooltipStyle } from '../lib/chartTheme'
 import { MetricCard } from '../components/MetricCard'
 import { Card, CardContent, CardHeader } from '../components/ui/Card'
 import { Badge, type BadgeTone } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
 import { DataTable } from '../components/DataTable'
+import { ChartContainer } from '../components/ChartContainer'
+import { ErrorAlert } from '../components/ErrorAlert'
+import { SkeletonCard } from '../components/ui/Skeleton'
 import { useAppState } from '../lib/appState'
 
 type RecentDataset = {
@@ -35,6 +40,9 @@ export function DashboardPage() {
   const [bestModel, setBestModel] = useState<string | null>(null)
   const [bestScore, setBestScore] = useState<number | null>(null)
   const [syntheticRows, setSyntheticRows] = useState<number | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     let ignore = false
@@ -48,78 +56,86 @@ export function DashboardPage() {
       .catch((e) => {
         if (ignore) return
         setHealth(null)
-        setHealthError(e?.message ?? 'Unable to reach API')
+        setHealthError(getApiErrorMessage(e, 'Unable to reach API'))
       })
     return () => {
       ignore = true
     }
-  }, [])
+  }, [retryKey])
 
-  useEffect(() => {
-    let ignore = false
-    async function load() {
-      try {
-        const dsResp = await api.get<{ ok: boolean; datasets: any[] }>('/datasets')
-        if (!ignore && dsResp.data.ok && Array.isArray(dsResp.data.datasets)) {
-          const mapped: RecentDataset[] = dsResp.data.datasets.map((d) => ({
+  const loadDashboard = useCallback(async (signal: { ignore: boolean }) => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const dsResp = await api.get<{ ok: boolean; datasets: any[] }>('/datasets')
+      if (!signal.ignore && dsResp.data.ok && Array.isArray(dsResp.data.datasets)) {
+        setDatasets(
+          dsResp.data.datasets.map((d) => ({
             id: d.id,
             name: d.filename,
             rows: d.row_count ?? 0,
             cols: d.column_count ?? 0,
             status: d.status ?? 'uploaded',
-          }))
-          setDatasets(mapped)
-        }
-      } catch {
-        if (!ignore) setDatasets([])
+          })),
+        )
       }
 
-      try {
-        const anResp = await api.get<any>('/analytics', {
-          params: { datasetId: selectedDatasetId ?? undefined },
-        })
-        if (!ignore && anResp.data?.ok && anResp.data.analytics?.dataset_quality) {
-          const q = anResp.data.analytics.dataset_quality
-          if (q?.score != null) setQualityScore(Number(q.score))
-          const models = anResp.data.analytics?.analytics?.models
-          if (models?.best_model?.name) {
-            setBestModel(models.best_model.name)
-            const key = models.best_model.score_key
-            const score = models.best_model.metrics?.[key]
-            setBestScore(score != null ? Number(score) : null)
-          } else {
-            setBestModel(null)
-            setBestScore(null)
-          }
+      const anResp = await api.get<any>('/analytics', {
+        params: { datasetId: selectedDatasetId ?? undefined },
+      })
+      if (!signal.ignore && anResp.data?.ok && anResp.data.analytics?.dataset_quality) {
+        const q = anResp.data.analytics.dataset_quality
+        if (q?.score != null) setQualityScore(Number(q.score))
+        const models = anResp.data.analytics?.analytics?.models
+        if (models?.best_model?.name) {
+          setBestModel(models.best_model.name)
+          const key = models.best_model.score_key
+          const score = models.best_model.metrics?.[key]
+          setBestScore(score != null ? Number(score) : null)
+        } else {
+          setBestModel(null)
+          setBestScore(null)
         }
-      } catch {
-        if (!ignore) setQualityScore(null)
+      } else if (!signal.ignore) {
+        setQualityScore(null)
+        setBestModel(null)
+        setBestScore(null)
       }
 
-      if (selectedDatasetId) {
+      if (selectedDatasetId && !signal.ignore) {
         try {
           const syn = await api.get<any>('/download-synthetic', { params: { datasetId: selectedDatasetId } })
-          if (!ignore && syn.data?.ok) {
-            setSyntheticRows(Number(syn.data.synthetic?.rows_requested ?? 0))
-          }
+          if (syn.data?.ok) setSyntheticRows(Number(syn.data.synthetic?.rows_requested ?? 0))
+          else setSyntheticRows(null)
         } catch {
-          if (!ignore) setSyntheticRows(null)
+          setSyntheticRows(null)
         }
-      } else {
+      } else if (!signal.ignore) {
         setSyntheticRows(null)
       }
+    } catch (e) {
+      if (!signal.ignore) {
+        setLoadError(getApiErrorMessage(e, 'Failed to load dashboard data'))
+        setDatasets([])
+      }
+    } finally {
+      if (!signal.ignore) setLoading(false)
     }
-    load()
+  }, [selectedDatasetId])
+
+  useEffect(() => {
+    const signal = { ignore: false }
+    loadDashboard(signal)
     return () => {
-      ignore = true
+      signal.ignore = true
     }
-  }, [selectedDatasetId, version])
+  }, [selectedDatasetId, version, retryKey, loadDashboard])
 
   const trend = useMemo(
     () =>
       qualityScore != null
         ? [
-            { day: 'Now', score: qualityScore },
+            { day: 'Current', score: qualityScore },
             { day: 'Target', score: Math.min(100, qualityScore + 5) },
           ]
         : [],
@@ -128,80 +144,121 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Datasets"
-          value={datasets.length ? String(datasets.length) : '—'}
-          hint={datasets.length ? 'Total uploaded' : 'No datasets yet'}
-          icon={<Database className="h-5 w-5" />}
+      {loadError ? (
+        <ErrorAlert
+          title="Dashboard load failed"
+          message={loadError}
+          onRetry={() => setRetryKey((k) => k + 1)}
         />
-        <MetricCard
-          label="Quality Score"
-          value={qualityScore != null ? `${qualityScore}/100` : '—'}
-          hint={qualityScore != null ? 'Latest analyzed dataset' : 'Run analytics to see quality'}
-          icon={<ShieldCheck className="h-5 w-5" />}
-        />
-        <MetricCard
-          label="Synthetic Similarity"
-          value={syntheticRows != null ? `${syntheticRows.toLocaleString()} rows` : '—'}
-          hint={syntheticRows != null ? 'Latest synthetic dataset' : 'Generate synthetic data to see similarity'}
-          icon={<Sparkles className="h-5 w-5" />}
-        />
-        <MetricCard
-          label="Best Model"
-          value={bestModel ?? '—'}
-          hint={bestScore != null ? `Score ${bestScore.toFixed(3)}` : 'Train models to see recommendation'}
-          icon={<Activity className="h-5 w-5" />}
-        />
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {loading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : (
+          <>
+            <MetricCard
+              label="Datasets"
+              value={datasets.length ? String(datasets.length) : '—'}
+              hint={datasets.length ? 'Total uploaded' : 'No datasets yet'}
+              icon={<Database className="h-5 w-5" />}
+            />
+            <MetricCard
+              label="Quality Score"
+              value={qualityScore != null ? `${qualityScore}/100` : '—'}
+              hint={qualityScore != null ? 'Latest analyzed dataset' : 'Run analytics to see quality'}
+              icon={<ShieldCheck className="h-5 w-5" />}
+            />
+            <MetricCard
+              label="Synthetic Data"
+              value={syntheticRows != null ? `${syntheticRows.toLocaleString()} rows` : '—'}
+              hint={syntheticRows != null ? 'Latest synthetic dataset' : 'Generate synthetic data'}
+              icon={<Sparkles className="h-5 w-5" />}
+            />
+            <MetricCard
+              label="Best Model"
+              value={bestModel ?? '—'}
+              hint={bestScore != null ? `Score ${bestScore.toFixed(3)}` : 'Train models to see recommendation'}
+              icon={<Activity className="h-5 w-5" />}
+            />
+          </>
+        )}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="text-sm font-semibold text-white">Dataset Quality Trend</div>
-              <div className="text-sm text-white/55">
-                {qualityScore != null ? 'Latest dataset quality snapshot' : 'Upload a dataset to see quality trend'}
+                <div className="text-sm text-white/55">
+                  {qualityScore != null ? 'Latest dataset quality snapshot' : 'Upload a dataset to see quality'}
+                </div>
               </div>
-              </div>
-              <Badge tone="info">Recharts</Badge>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={loading}
+                onClick={() => setRetryKey((k) => k + 1)}
+              >
+                <RefreshCw className="h-4 w-4" />
+                Refresh
+              </Button>
             </div>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trend} margin={{ left: 0, right: 8, top: 10, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6366F1" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="#6366F1" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
-                  <XAxis dataKey="day" tick={{ fill: 'rgba(255,255,255,0.65)', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'rgba(255,255,255,0.65)', fontSize: 12 }} axisLine={false} tickLine={false} domain={[60, 100]} />
-                  <Tooltip
-                    contentStyle={{
-                      background: 'rgba(15, 23, 42, 0.92)',
-                      border: '1px solid rgba(255,255,255,0.10)',
-                      borderRadius: 14,
-                      color: 'white',
-                    }}
-                    labelStyle={{ color: 'rgba(255,255,255,0.75)' }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="score"
-                    stroke="#6366F1"
-                    strokeWidth={2}
-                    fill="url(#scoreFill)"
-                    dot={{ r: 3, fill: '#A5B4FC', stroke: 'rgba(0,0,0,0)' }}
-                    activeDot={{ r: 5 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            {loading ? (
+              <div className="h-[240px] animate-pulse rounded-2xl bg-white/5 sm:h-[280px]" />
+            ) : trend.length === 0 ? (
+              <div className="flex h-[240px] items-center justify-center rounded-2xl border border-dashed border-white/15 text-sm text-white/50 sm:h-[280px]">
+                No quality data yet
+              </div>
+            ) : (
+              <ChartContainer height={280} className="min-h-[240px] sm:min-h-[280px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={trend} margin={chartMargins.compact}>
+                    <defs>
+                      <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={CHART_COLORS.primary} stopOpacity={0.4} />
+                        <stop offset="100%" stopColor={CHART_COLORS.primary} stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke={CHART_COLORS.grid} strokeDasharray="3 3" />
+                    <XAxis dataKey="day" tick={axisTick} axisLine={false} tickLine={false} />
+                    <YAxis
+                      tick={axisTick}
+                      axisLine={false}
+                      tickLine={false}
+                      domain={[0, 100]}
+                      label={{ value: 'Score', angle: -90, position: 'insideLeft', fill: CHART_COLORS.muted, fontSize: 11 }}
+                    />
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      labelStyle={tooltipLabelStyle}
+                      formatter={(v) => [`${v ?? 0}`, 'Quality']}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="score"
+                      name="Quality score"
+                      stroke={CHART_COLORS.primary}
+                      strokeWidth={2}
+                      fill="url(#scoreFill)"
+                      dot={{ r: 4, fill: '#A5B4FC' }}
+                      activeDot={{ r: 6 }}
+                      isAnimationActive
+                      animationDuration={700}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -213,12 +270,13 @@ export function DashboardPage() {
           <CardContent className="space-y-3 pt-2">
             <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
               <div className="text-xs font-semibold uppercase tracking-wide text-white/45">API</div>
-              <div className="mt-2 flex items-center justify-between">
+              <div className="mt-2 flex items-center justify-between gap-2">
                 {health?.ok ? <Badge tone="success">Online</Badge> : <Badge tone="danger">Offline</Badge>}
-                <div className="text-xs text-white/45">{health?.service ?? 'syngenx-backend-api'}</div>
+                <div className="truncate text-xs text-white/45">{health?.service ?? 'syngenx-backend'}</div>
               </div>
-              {healthError ? <div className="mt-2 text-xs text-rose-200/80">{healthError}</div> : null}
-              <div className="mt-3 text-xs text-white/45">Tip: run the backend on port 4000, or set `VITE_API_BASE_URL`.</div>
+              {healthError ? (
+                <div className="mt-2 text-xs text-rose-200/80">{healthError}</div>
+              ) : null}
             </div>
           </CardContent>
         </Card>
@@ -226,34 +284,39 @@ export function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className="text-sm font-semibold text-white">Recent Datasets</div>
-              <div className="text-sm text-white/55">Latest uploads and processing state</div>
-            </div>
-          </div>
+          <div className="text-sm font-semibold text-white">Recent Datasets</div>
+          <div className="text-sm text-white/55">Latest uploads and processing state</div>
         </CardHeader>
         <CardContent className="pt-4">
-          <DataTable<RecentDataset>
-            columns={[
-              { header: 'Name', cell: (r) => <span className="font-medium text-white">{r.name}</span> },
-              { header: 'Rows', cell: (r) => r.rows.toLocaleString() },
-              { header: 'Cols', cell: (r) => r.cols.toLocaleString() },
-              {
-                header: 'Quality',
-                cell: (r) => (typeof r.qualityScore === 'number' ? `${r.qualityScore}/100` : '—'),
-              },
-              {
-                header: 'Status',
-                cell: (r) => <Badge tone={statusTone(r.status)}>{r.status.replaceAll('_', ' ')}</Badge>,
-                className: 'w-[200px]',
-              },
-            ]}
-            rows={datasets}
-          />
+          {loading ? (
+            <div className="space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-12 animate-shimmer rounded-xl bg-white/5" />
+              ))}
+            </div>
+          ) : (
+            <DataTable<RecentDataset>
+              columns={[
+                { header: 'Name', cell: (r) => <span className="font-medium text-white">{r.name}</span> },
+                { header: 'Rows', cell: (r) => r.rows.toLocaleString() },
+                { header: 'Cols', cell: (r) => r.cols.toLocaleString() },
+                {
+                  header: 'Quality',
+                  cell: (r) => (typeof r.qualityScore === 'number' ? `${r.qualityScore}/100` : '—'),
+                },
+                {
+                  header: 'Status',
+                  cell: (r) => (
+                    <Badge tone={statusTone(r.status)}>{r.status.replaceAll('_', ' ')}</Badge>
+                  ),
+                  className: 'min-w-[140px]',
+                },
+              ]}
+              rows={datasets}
+            />
+          )}
         </CardContent>
       </Card>
     </div>
   )
 }
-
