@@ -1,4 +1,4 @@
--- SynGenX Supabase schema (public)
+-- DataFabriX Supabase schema (public)
 -- Note: Supabase auth users are in auth.users. We keep app metadata in public.users.
 
 create extension if not exists "pgcrypto";

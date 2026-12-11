@@ -8,16 +8,15 @@ export function Badge(props: HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTon
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium',
-        tone === 'neutral' && 'border-white/10 bg-white/5 text-white/80',
-        tone === 'success' && 'border-emerald-500/25 bg-emerald-500/15 text-emerald-100',
-        tone === 'warning' && 'border-amber-500/25 bg-amber-500/15 text-amber-100',
-        tone === 'danger' && 'border-rose-500/25 bg-rose-500/15 text-rose-100',
-        tone === 'info' && 'border-indigo-500/25 bg-indigo-500/15 text-indigo-100',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        tone === 'neutral' && 'border-[#D5DCE5] bg-[#E9EDF2] text-[#263445]',
+        tone === 'success' && 'border-[#3F7D5A]/30 bg-[#3F7D5A]/10 text-[#3F7D5A]',
+        tone === 'warning' && 'border-[#A66A1F]/30 bg-[#A66A1F]/10 text-[#A66A1F]',
+        tone === 'danger' && 'border-[#B54747]/30 bg-[#B54747]/10 text-[#B54747]',
+        tone === 'info' && 'border-[#355C85]/30 bg-[#355C85]/10 text-[#355C85]',
         className,
       )}
       {...rest}
     />
   )
 }
-

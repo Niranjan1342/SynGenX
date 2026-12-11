@@ -1,14 +1,14 @@
-/** Shared Recharts styling for consistent, readable charts. */
+/** Shared Recharts styling for Enterprise Slate & Blue theme. */
 export const CHART_COLORS = {
-  primary: '#6366F1',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  info: '#38BDF8',
-  muted: 'rgba(255,255,255,0.65)',
-  grid: 'rgba(255,255,255,0.08)',
-  best: '#22c55e',
-  average: '#6366f1',
-  low: '#f59e0b',
+  primary: '#355C85',
+  success: '#3F7D5A',
+  warning: '#A66A1F',
+  info: '#4B77A3',
+  muted: '#667085',
+  grid: '#E2E8F0',
+  best: '#3F7D5A',
+  average: '#355C85',
+  low: '#A66A1F',
 } as const
 
 export const chartMargins = {
@@ -20,12 +20,12 @@ export const chartMargins = {
 export const axisTick = { fill: CHART_COLORS.muted, fontSize: 12 }
 
 export const tooltipStyle = {
-  background: 'rgba(15, 23, 42, 0.95)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  borderRadius: 14,
-  color: 'white',
+  background: '#F7F8FA',
+  border: '1px solid #D5DCE5',
+  borderRadius: 10,
+  color: '#263445',
   padding: '10px 12px',
-  boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
 }
 
-export const tooltipLabelStyle = { color: 'rgba(255,255,255,0.8)', fontWeight: 600, marginBottom: 4 }
+export const tooltipLabelStyle = { color: '#263445', fontWeight: 600, marginBottom: 4 }

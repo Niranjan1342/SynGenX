@@ -12,13 +12,13 @@ export function EmptyState(props: {
   return (
     <div
       className={cn(
-        'animate-fade-in flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-black/10 px-6 py-12 text-center',
+        'animate-fade-in flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D5DCE5] bg-[#E9EDF2]/60 px-6 py-12 text-center',
         className,
       )}
     >
-      {icon ? <div className="mb-4 text-white/40">{icon}</div> : null}
-      <div className="text-sm font-medium text-white/85">{title}</div>
-      {description ? <div className="mt-2 max-w-md text-sm text-white/50">{description}</div> : null}
+      {icon ? <div className="mb-4 text-[#667085]">{icon}</div> : null}
+      <div className="text-sm font-medium text-[#263445]">{title}</div>
+      {description ? <div className="mt-2 max-w-md text-sm text-[#667085]">{description}</div> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   )

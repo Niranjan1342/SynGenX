@@ -15,4 +15,5 @@ seaborn
 plotly
 scipy
 reportlab
+sentence-transformers
 

@@ -50,6 +50,7 @@ function formatMetricLabel(key: string) {
     recall: 'Recall',
     r2: 'R² Score',
     mae: 'MAE',
+    rmse: 'RMSE',
     mse: 'MSE',
   }
   return labels[key] ?? key.toUpperCase()
@@ -251,8 +252,8 @@ export function ModelComparisonPage() {
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="text-sm font-semibold text-white">Model performance comparison</div>
-                <div className="text-sm text-white/55">
+                <div className="text-sm font-semibold text-[#263445]">Model performance comparison</div>
+                <div className="text-sm text-[#667085]">
                   Sorted by {metricLabel} (highest first). Bar length reflects relative performance.
                 </div>
               </div>
@@ -265,11 +266,11 @@ export function ModelComparisonPage() {
           </CardHeader>
           <CardContent className="pt-4">
             {best ? (
-              <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
-                <Trophy className="h-5 w-5 text-emerald-300" />
-                <div className="text-sm text-white/85">
-                  <span className="font-semibold text-white">{best.name}</span> ranks #1 with{' '}
-                  <span className="font-semibold text-emerald-200">
+              <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#3F7D5A]/30 bg-[#3F7D5A]/10 px-4 py-3">
+                <Trophy className="h-5 w-5 text-[#3F7D5A]" />
+                <div className="text-sm text-[#263445]">
+                  <span className="font-semibold text-[#263445]">{best.name}</span> ranks #1 with{' '}
+                  <span className="font-semibold text-[#3F7D5A]">
                     {formatScoreValue(Number(best.metrics[best.score_key] ?? rows[0]?.score ?? 0), scoreKey)}
                   </span>{' '}
                   {metricLabel}
@@ -333,12 +334,12 @@ export function ModelComparisonPage() {
                       type="category"
                       dataKey="name"
                       width={150}
-                      tick={{ fill: 'rgba(255,255,255,0.85)', fontSize: 11 }}
+                      tick={{ fill: '#263445', fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.06)' }}
+                      cursor={{ fill: 'rgba(53,92,133,0.08)' }}
                       formatter={(value, _name, props) => {
                         const p = props?.payload as { rank?: number }
                         return [
@@ -351,7 +352,7 @@ export function ModelComparisonPage() {
                     />
                     <Bar
                       dataKey="score"
-                      radius={[0, 10, 10, 0]}
+                      radius={[0, 8, 8, 0]}
                       isAnimationActive
                       animationDuration={900}
                       animationEasing="ease-out"
@@ -360,14 +361,14 @@ export function ModelComparisonPage() {
                         <Cell
                           key={entry.name}
                           fill={entry.fill}
-                          stroke={entry.tier === 'best' ? 'rgba(34,197,94,0.6)' : undefined}
-                          strokeWidth={entry.tier === 'best' ? 2 : 0}
+                          stroke={entry.tier === 'best' ? '#3F7D5A' : undefined}
+                          strokeWidth={entry.tier === 'best' ? 1.5 : 0}
                         />
                       ))}
                       <LabelList
                         dataKey="label"
                         position="right"
-                        fill="rgba(255,255,255,0.85)"
+                        fill="#263445"
                         fontSize={11}
                         fontWeight={600}
                       />
@@ -378,7 +379,7 @@ export function ModelComparisonPage() {
             )}
 
             {chartData.length > 0 ? (
-              <div className="mt-4 flex flex-wrap gap-4 text-xs text-white/50">
+              <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#667085]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm" style={{ background: TIER_COLORS.best }} />
                   Best performer
@@ -398,21 +399,21 @@ export function ModelComparisonPage() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <TrendingUp className="h-4 w-4 text-emerald-300" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#263445]">
+              <TrendingUp className="h-4 w-4 text-[#3F7D5A]" />
               Why This Model Was Recommended
             </div>
-            <div className="text-sm text-white/55">Plain-language summary based on your training run.</div>
+            <div className="text-sm text-[#667085]">Plain-language summary based on your training run.</div>
           </CardHeader>
           <CardContent className="space-y-4 pt-2">
             {explanation ? (
               <>
-                <p className="text-sm leading-relaxed text-white/80">{explanation.summary}</p>
-                <ul className="space-y-2 text-sm text-white/70">
+                <p className="text-sm leading-relaxed text-[#263445]">{explanation.summary}</p>
+                <ul className="space-y-2 text-sm text-[#263445]">
                   {explanation.bullets.map((b) => (
                     <li
                       key={b}
-                      className="rounded-xl border border-white/10 bg-black/10 px-3 py-2 leading-relaxed"
+                      className="rounded-xl border border-[#D5DCE5] bg-[#E9EDF2] px-3 py-2 leading-relaxed"
                     >
                       {b}
                     </li>
@@ -420,8 +421,8 @@ export function ModelComparisonPage() {
                 </ul>
               </>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-black/10 p-4 text-sm text-white/55">
-                <TrendingDown className="mb-2 h-5 w-5 text-white/40" />
+              <div className="rounded-2xl border border-[#D5DCE5] bg-[#E9EDF2] p-4 text-sm text-[#667085]">
+                <TrendingDown className="mb-2 h-5 w-5 text-[#667085]" />
                 Upload a dataset, set a target column, and run model training to generate a
                 recommendation explanation.
               </div>
@@ -432,8 +433,8 @@ export function ModelComparisonPage() {
 
       <Card>
         <CardHeader>
-          <div className="text-sm font-semibold text-white">Detailed metrics (ranked)</div>
-          <div className="text-sm text-white/55">Highest {metricLabel} at the top.</div>
+          <div className="text-sm font-semibold text-[#263445]">Detailed metrics (ranked)</div>
+          <div className="text-sm text-[#667085]">Highest {metricLabel} at the top.</div>
         </CardHeader>
         <CardContent className="pt-4">
           <DataTable<ModelRow>
@@ -445,10 +446,10 @@ export function ModelComparisonPage() {
                   <span
                     className={
                       r.tier === 'best'
-                        ? 'font-semibold text-emerald-300'
+                        ? 'font-semibold text-[#3F7D5A]'
                         : r.tier === 'low'
-                          ? 'text-amber-300'
-                          : 'text-indigo-200'
+                          ? 'text-[#A66A1F]'
+                          : 'text-[#355C85]'
                     }
                   >
                     #{r.rank}
@@ -458,10 +459,10 @@ export function ModelComparisonPage() {
               {
                 header: 'Model',
                 cell: (r) => (
-                  <span className="font-medium text-white">
+                  <span className="font-medium text-[#263445]">
                     {r.model}
                     {r.rank === 1 ? (
-                      <span className="ml-2 text-xs text-emerald-300/90">(Recommended)</span>
+                      <span className="ml-2 text-xs font-medium text-[#3F7D5A]">(Recommended)</span>
                     ) : null}
                   </span>
                 ),
@@ -469,7 +470,7 @@ export function ModelComparisonPage() {
               {
                 header: metricLabel,
                 cell: (r) => (
-                  <span className="font-medium text-white">{formatScoreValue(r.score, scoreKey)}</span>
+                  <span className="font-medium text-[#263445]">{formatScoreValue(r.score, scoreKey)}</span>
                 ),
               },
               {

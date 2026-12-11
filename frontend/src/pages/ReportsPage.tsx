@@ -129,8 +129,8 @@ export function ReportsPage() {
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-sm font-semibold text-white">Analytics reports</div>
-              <div className="text-sm text-white/55">Generate PDF reports and preview structured analytics.</div>
+              <div className="text-sm font-semibold text-[#263445]">Analytics reports</div>
+              <div className="text-sm text-[#667085]">Generate PDF reports and preview structured analytics.</div>
             </div>
             <Button
               type="button"
@@ -147,7 +147,7 @@ export function ReportsPage() {
         <CardContent className="pt-4">
           <div className="mb-4 grid gap-4 md:grid-cols-2">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-white/45">Dataset</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">Dataset</div>
               <div className="mt-2">
                 <Select value={datasetId ?? ''} onChange={(e) => setDatasetId(e.target.value || null)}>
                   <option value="" disabled>
@@ -161,7 +161,7 @@ export function ReportsPage() {
                 </Select>
               </div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-black/10 p-4 text-sm leading-relaxed text-white/70">
+            <div className="rounded-2xl border border-[#D5DCE5] bg-[#E9EDF2] p-4 text-sm leading-relaxed text-[#667085]">
               Reports include quality metrics, model performance, and recommendations. PDF downloads use
               secure signed URLs.
             </div>
@@ -190,8 +190,8 @@ export function ReportsPage() {
           ) : (
             <DataTable<ReportRow>
               columns={[
-                { header: 'Dataset', cell: (r) => <span className="font-medium text-white">{r.dataset}</span> },
-                { header: 'Created', cell: (r) => <span className="text-white/70">{r.createdAt}</span> },
+                { header: 'Dataset', cell: (r) => <span className="font-medium text-[#263445]">{r.dataset}</span> },
+                { header: 'Created', cell: (r) => <span className="text-[#667085]">{r.createdAt}</span> },
                 {
                   header: 'Status',
                   cell: (r) => (
@@ -230,7 +230,7 @@ export function ReportsPage() {
         title="Report ready"
         description="Your analytics report was generated successfully."
       >
-        <p className="text-sm text-white/70">
+        <p className="text-sm text-[#667085]">
           Use the download button in the table above, or close this dialog to preview the report layout.
         </p>
         <div className="mt-4 flex justify-end gap-2">

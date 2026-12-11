@@ -34,3 +34,6 @@ dist/
 build/
 coverage/
 
+# Saved AutoML model artifacts
+ai_engine/artifacts/
+

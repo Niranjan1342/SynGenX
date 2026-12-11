@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       boxShadow: {
-        soft: '0 10px 30px rgba(2, 6, 23, 0.10)',
-        card: '0 4px 24px rgba(0, 0, 0, 0.25)',
+        soft: '0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
+        card: '0 4px 12px rgba(15, 23, 42, 0.06)',
       },
       transitionDuration: {
         DEFAULT: '200ms',
@@ -14,4 +14,3 @@ export default {
   },
   plugins: [],
 };
-

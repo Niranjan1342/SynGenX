@@ -14,15 +14,15 @@ export function DataTable<T extends { id: string }>(props: {
   const { columns, rows } = props
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-white/10">
+    <div className="overflow-x-auto rounded-2xl border border-[#D5DCE5] bg-[#F7F8FA]">
       <table className="w-full min-w-[480px] border-collapse">
-        <thead className="bg-white/5">
+        <thead className="border-b border-[#D5DCE5] bg-[#E9EDF2]">
           <tr>
             {columns.map((c, idx) => (
               <th
                 key={idx}
                 className={cn(
-                  'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-white/50',
+                  'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#667085]',
                   c.className,
                 )}
               >
@@ -31,11 +31,11 @@ export function DataTable<T extends { id: string }>(props: {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/10 bg-black/10">
+        <tbody className="divide-y divide-[#D5DCE5] bg-[#F7F8FA]">
           {rows.map((r) => (
-            <tr key={r.id} className="hover:bg-white/5">
+            <tr key={r.id} className="transition-colors hover:bg-[#EAF0F6]/60">
               {columns.map((c, idx) => (
-                <td key={idx} className={cn('px-4 py-3 text-sm text-white/75', c.className)}>
+                <td key={idx} className={cn('px-4 py-3 text-sm text-[#263445]', c.className)}>
                   {c.cell(r)}
                 </td>
               ))}
@@ -43,7 +43,7 @@ export function DataTable<T extends { id: string }>(props: {
           ))}
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-white/50">
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-sm text-[#667085]">
                 No data yet.
               </td>
             </tr>
@@ -53,4 +53,3 @@ export function DataTable<T extends { id: string }>(props: {
     </div>
   )
 }
-

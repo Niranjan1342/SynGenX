@@ -1,6 +1,6 @@
-# SynGenX
+# DataFabriX
 
-**SynGenX** is an ML-based intelligent synthetic database generation and validation platform.
+**DataFabriX** is an ML-based intelligent synthetic database generation and validation platform.
 
 Upload a CSV dataset, generate privacy-preserving synthetic data (CTGAN), run AutoML, view analytics, and download PDF reports — all from a modern React dashboard.
 
@@ -171,7 +171,7 @@ INFO:     Uvicorn running on http://0.0.0.0:8000
 INFO:     Application startup complete.
 ```
 
-**Test:** open [http://localhost:8000/health](http://localhost:8000/health) → `{"ok":true,"service":"syngenx-ai-engine"}`
+**Test:** open [http://localhost:8000/health](http://localhost:8000/health) → `{"ok":true,"service":"datafabrix-ai-engine"}`
 
 > Leave this terminal open. Press `Ctrl+C` to stop.
 
@@ -187,7 +187,7 @@ npm run dev
 **Success:**
 
 ```text
-SynGenX backend listening on http://localhost:4000
+DataFabriX backend listening on http://localhost:4000
 ```
 
 **Test:** [http://localhost:4000/health](http://localhost:4000/health) and [http://localhost:4000/api/health](http://localhost:4000/api/health)

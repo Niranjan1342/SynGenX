@@ -111,27 +111,27 @@ export function ReportPreview(props: ReportPreviewProps) {
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="border-b border-white/10 bg-white/[0.03]">
-        <div className="text-xs font-semibold uppercase tracking-widest text-indigo-200/80">
+      <CardHeader className="border-b border-[#D5DCE5] bg-[#E9EDF2]">
+        <div className="text-xs font-semibold uppercase tracking-widest text-[#355C85]">
           Report preview
         </div>
-        <div className="mt-1 text-lg font-semibold text-white">{datasetName ?? 'Analytics report'}</div>
-        <div className="text-sm text-white/55">Structured layout — download PDF for the full export.</div>
+        <div className="mt-1 text-lg font-semibold text-[#263445]">{datasetName ?? 'Analytics report'}</div>
+        <div className="text-sm text-[#667085]">Structured layout — download PDF for the full export.</div>
       </CardHeader>
       <CardContent className="p-0">
         <article className="report-document mx-auto max-w-3xl px-5 py-8 md:px-10 md:py-10">
-          <header className="report-header mb-10 border-b border-white/10 pb-8 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300/90">SynGenX Analytics</p>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-white md:text-3xl">
+          <header className="report-header mb-10 border-b border-[#D5DCE5] pb-8 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#355C85]">SynGenX Analytics</p>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#263445] md:text-3xl">
               {datasetName ?? 'Dataset Report'}
             </h1>
-            <p className="mt-2 text-sm text-white/55">
+            <p className="mt-2 text-sm text-[#667085]">
               Generated preview · Dataset {datasetId.slice(0, 8)}…
             </p>
           </header>
 
           <ReportSection title="Executive summary">
-            <p className="text-sm leading-relaxed text-white/75">
+            <p className="text-sm leading-relaxed text-[#263445]">
               This dataset was analyzed for quality, completeness, and model readiness.{' '}
               {quality?.score != null
                 ? `Overall quality score: ${quality.score}/100.`
@@ -192,12 +192,12 @@ export function ReportPreview(props: ReportPreviewProps) {
           ) : null}
 
           <ReportSection title="Recommendations">
-            <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed text-white/75">
+            <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed text-[#263445]">
               <li>Review missing values before training production models.</li>
               <li>Use synthetic data generation to augment sparse regions if needed.</li>
               {best?.name ? (
                 <li>
-                  Deploy or validate <strong className="text-white">{best.name}</strong> as the primary candidate.
+                  Deploy or validate <strong className="text-[#263445]">{best.name}</strong> as the primary candidate.
                 </li>
               ) : (
                 <li>Run model training to receive an automated best-model recommendation.</li>
@@ -205,7 +205,7 @@ export function ReportPreview(props: ReportPreviewProps) {
             </ul>
           </ReportSection>
 
-          <footer className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-white/40">
+          <footer className="mt-12 border-t border-[#D5DCE5] pt-6 text-center text-xs text-[#667085]">
             SynGenX · Confidential analytics preview
           </footer>
         </article>

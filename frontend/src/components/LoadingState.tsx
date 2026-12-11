@@ -16,7 +16,7 @@ export function LoadingState(props: {
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-black/10 px-6 py-10 text-center',
+        'flex flex-col items-center justify-center gap-4 rounded-2xl border border-[#D5DCE5] bg-[#F7F8FA] px-6 py-10 text-center',
         className,
       )}
       role="status"
@@ -24,15 +24,14 @@ export function LoadingState(props: {
     >
       <Spinner size={size} />
       <div>
-        <div className="text-sm font-medium text-white">{message}</div>
-        {submessage ? <div className="mt-1 text-xs text-white/50">{submessage}</div> : null}
+        <div className="text-sm font-medium text-[#263445]">{message}</div>
+        {submessage ? <div className="mt-1 text-xs text-[#667085]">{submessage}</div> : null}
       </div>
       {progress != null || indeterminate ? (
         <div className="w-full max-w-xs">
           <ProgressBar
             value={progress ?? 0}
             indeterminate={indeterminate}
-            label={indeterminate ? undefined : undefined}
           />
         </div>
       ) : null}

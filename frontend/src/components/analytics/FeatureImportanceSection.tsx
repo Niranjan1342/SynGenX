@@ -30,37 +30,40 @@ export function FeatureImportanceSection(props: {
   rows: FeatureImportanceRow[]
   bestModelName: string | null
   target: string | null
+  source?: string | null
 }) {
-  const { loading, rows, bestModelName, target } = props
+  const { loading, rows, bestModelName, target, source } = props
+  const top10 = rows.slice(0, 10)
 
   const chartData = useMemo(
     () =>
-      rows.map((r) => ({
+      top10.map((r) => ({
         name: r.feature,
         percent: Number(r.percent.toFixed(1)),
         score: r.score,
         fill: r.isTop ? CHART_COLORS.best : CHART_COLORS.primary,
         label: `${r.percent.toFixed(0)}%`,
       })),
-    [rows],
+    [top10],
   )
 
-  const top = rows[0]
+  const top = top10[0]
 
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Sparkles className="h-4 w-4 text-indigo-300" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#263445]">
+              <Sparkles className="h-4 w-4 text-[#355C85]" />
               Feature Importance Analysis
             </div>
-            <div className="mt-1 text-sm text-white/55">
+            <div className="mt-1 text-sm text-[#667085]">
               {bestModelName
-                ? `Influence scores aligned with best model (${bestModelName})`
+                ? `Top 10 features aggregated back to original columns (${bestModelName})`
                 : 'Ranked by target correlation and mutual information'}
               {target ? ` · Target: ${target}` : ''}
+              {source && source !== 'unavailable' ? ` · Source: ${source.replace(/_/g, ' ')}` : ''}
             </div>
           </div>
           {top ? (
@@ -104,7 +107,7 @@ export function FeatureImportanceSection(props: {
                         type="category"
                         dataKey="name"
                         width={130}
-                        tick={{ fill: 'rgba(255,255,255,0.85)', fontSize: 11 }}
+                        tick={{ fill: '#263445', fontSize: 11 }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -130,11 +133,11 @@ export function FeatureImportanceSection(props: {
                           <Cell
                             key={entry.name}
                             fill={entry.fill}
-                            stroke={entry.name === top?.feature ? 'rgba(34,197,94,0.7)' : undefined}
-                            strokeWidth={entry.name === top?.feature ? 2 : 0}
+                            stroke={entry.name === top?.feature ? '#3F7D5A' : undefined}
+                            strokeWidth={entry.name === top?.feature ? 1.5 : 0}
                           />
                         ))}
-                        <LabelList dataKey="label" position="right" fill="rgba(255,255,255,0.9)" fontSize={11} />
+                        <LabelList dataKey="label" position="right" fill="#263445" fontSize={11} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -142,22 +145,22 @@ export function FeatureImportanceSection(props: {
               </div>
 
               <div className="lg:col-span-2">
-                <div className="text-xs font-semibold uppercase tracking-wide text-white/45">Ranked features</div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">Top 10 Ranked Features</div>
                 <ul className="mt-3 max-h-[360px] space-y-2 overflow-y-auto pr-1">
-                  {rows.map((r, i) => (
+                  {top10.map((r, i) => (
                     <li
                       key={r.feature}
                       className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm transition-colors ${
                         r.isTop
-                          ? 'border-emerald-500/35 bg-emerald-500/10'
-                          : 'border-white/10 bg-black/10'
+                          ? 'border-[#3F7D5A]/35 bg-[#3F7D5A]/10'
+                          : 'border-[#D5DCE5] bg-[#E9EDF2]/60'
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-white/90">
-                        <span className="text-xs tabular-nums text-white/40">#{i + 1}</span>
+                      <span className="flex items-center gap-2 text-[#263445]">
+                        <span className="text-xs tabular-nums text-[#667085]">#{i + 1}</span>
                         {r.feature}
                       </span>
-                      <span className="font-semibold tabular-nums text-indigo-200">{r.percent.toFixed(0)}%</span>
+                      <span className="font-semibold tabular-nums text-[#355C85]">{r.percent.toFixed(0)}%</span>
                     </li>
                   ))}
                 </ul>
@@ -165,12 +168,17 @@ export function FeatureImportanceSection(props: {
             </div>
 
             {top ? (
-              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-white/80">
-                <span className="font-semibold text-white">{top.feature}</span> has the highest relative
+              <div className="rounded-xl border border-[#3F7D5A]/30 bg-[#3F7D5A]/10 px-4 py-3 text-sm text-[#263445]">
+                <span className="font-semibold text-[#263445]">{top.feature}</span> has the highest relative
                 importance ({top.percent.toFixed(0)}%) for predicting{' '}
-                <span className="font-medium text-emerald-100">{target ?? 'the target'}</span>.
+                <span className="font-medium text-[#3F7D5A]">{target ?? 'the target'}</span>.
               </div>
             ) : null}
+            <div className="rounded-xl border border-[#D5DCE5] bg-[#E9EDF2]/50 px-3.5 py-2.5 text-xs text-[#667085]">
+              <strong className="text-[#263445]">Importance vs. Causation:</strong> Feature importance measures how strongly a
+              column contributes to model predictions (aggregating One-Hot, Datetime, TF-IDF, and Embedding dimensions back to
+              the source column). High importance indicates predictive association, not causal effect.
+            </div>
           </>
         )}
       </CardContent>

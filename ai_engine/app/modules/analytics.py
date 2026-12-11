@@ -8,7 +8,11 @@ import pandas as pd
 
 
 def _numeric_cols(df: pd.DataFrame) -> list[str]:
-    return [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+    return [
+        c
+        for c in df.columns
+        if pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_bool_dtype(df[c])
+    ]
 
 
 def _categorical_cols(df: pd.DataFrame) -> list[str]:
@@ -29,7 +33,8 @@ def dataset_statistics(df: pd.DataFrame) -> dict[str, Any]:
     stats["categorical_columns"] = cat
 
     if num:
-        desc = df[num].describe(include="all").replace({np.nan: None}).to_dict()
+        num_df = df[num].replace([np.inf, -np.inf], np.nan)
+        desc = num_df.describe().replace({np.nan: None}).to_dict()
         stats["numeric_describe"] = desc
     if cat:
         # Basic categorical summary
@@ -72,7 +77,8 @@ def distributions(df: pd.DataFrame, max_numeric: int = 12) -> dict[str, Any]:
     out: dict[str, Any] = {"numeric": {}, "categorical": {}}
     num = _numeric_cols(df)[:max_numeric]
     for c in num:
-        vals = df[c].dropna().to_numpy(dtype=float)
+        vals = df[c].replace([np.inf, -np.inf], np.nan).dropna().to_numpy(dtype=float)
+        vals = vals[np.isfinite(vals)]
         if len(vals) == 0:
             continue
         hist, edges = np.histogram(vals, bins=20)
@@ -94,7 +100,7 @@ def outlier_summary(df: pd.DataFrame) -> dict[str, Any]:
     num = _numeric_cols(df)
     out: dict[str, Any] = {"columns": {}}
     for c in num[:30]:
-        s = df[c].dropna()
+        s = df[c].replace([np.inf, -np.inf], np.nan).dropna()
         if len(s) < 8:
             continue
         q1 = float(s.quantile(0.25))

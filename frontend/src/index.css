@@ -1,34 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
     "Apple Color Emoji", "Segoe UI Emoji";
 
+  --bg-main: #E9EDF2;
+  --bg-sidebar: #172C49;
+  --accent-primary: #355C85;
+  --bg-card: #F7F8FA;
+  --text-main: #263445;
+  --text-secondary: #667085;
+  --border-subtle: #D5DCE5;
+  --bg-hover: #EAF0F6;
+  --color-success: #3F7D5A;
+  --color-warning: #A66A1F;
+  --color-error: #B54747;
+
   /* Native <select> dropdown list (option popup) */
-  --select-option-bg: #0f172a;
-  --select-option-text: #f1f5f9;
-  --select-option-border: #334155;
-  --select-option-hover-bg: #312e81;
-  --select-option-hover-text: #ffffff;
-  --select-option-selected-bg: #4338ca;
-  --select-option-selected-text: #ffffff;
-  --select-option-disabled-text: #94a3b8;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-
-    --select-option-bg: #ffffff;
-    --select-option-text: #0f172a;
-    --select-option-border: #cbd5e1;
-    --select-option-hover-bg: #eef2ff;
-    --select-option-hover-text: #1e1b4b;
-    --select-option-selected-bg: #4f46e5;
-    --select-option-selected-text: #ffffff;
-    --select-option-disabled-text: #64748b;
-  }
+  --select-option-bg: #F7F8FA;
+  --select-option-text: #263445;
+  --select-option-border: #D5DCE5;
+  --select-option-hover-bg: #EAF0F6;
+  --select-option-hover-text: #172C49;
+  --select-option-selected-bg: #355C85;
+  --select-option-selected-text: #F7F8FA;
+  --select-option-disabled-text: #94A3B8;
 }
 
 html,
@@ -39,23 +36,25 @@ body,
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 10% 10%, rgba(99, 102, 241, 0.12), transparent 55%),
-    radial-gradient(900px 500px at 90% 20%, rgba(16, 185, 129, 0.10), transparent 50%),
-    #0b1220;
+  background: #E9EDF2;
+  color: #263445;
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
+  background: rgba(53, 92, 133, 0.22);
 }
 
 /* Global native select / dropdown option list readability */
 select,
+.datafabrix-select,
 .syngenx-select {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 select option,
 select optgroup,
+.datafabrix-select option,
+.datafabrix-select optgroup,
 .syngenx-select option,
 .syngenx-select optgroup {
   background-color: var(--select-option-bg);
@@ -63,18 +62,21 @@ select optgroup,
 }
 
 select option:checked,
+.datafabrix-select option:checked,
 .syngenx-select option:checked {
   background-color: var(--select-option-selected-bg);
   color: var(--select-option-selected-text);
 }
 
 select option:hover,
+.datafabrix-select option:hover,
 .syngenx-select option:hover {
   background-color: var(--select-option-hover-bg);
   color: var(--select-option-hover-text);
 }
 
 select option:focus,
+.datafabrix-select option:focus,
 .syngenx-select option:focus {
   background-color: var(--select-option-hover-bg);
   color: var(--select-option-hover-text);
@@ -82,15 +84,9 @@ select option:focus,
 }
 
 select option:disabled,
+.datafabrix-select option:disabled,
 .syngenx-select option:disabled {
   color: var(--select-option-disabled-text);
-}
-
-@media (prefers-color-scheme: light) {
-  select,
-  .syngenx-select {
-    color-scheme: light;
-  }
 }
 
 /* Lightweight UI animations */
@@ -186,9 +182,9 @@ select option:disabled,
 .animate-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.12) 50%,
-    rgba(255, 255, 255, 0.06) 100%
+    #E2E8F0 0%,
+    #F1F5F9 50%,
+    #E2E8F0 100%
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
@@ -226,16 +222,16 @@ select option:disabled,
 
 .report-section-title {
   margin: 0 0 0.75rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(165, 180, 252, 0.95);
+  color: #355C85;
 }
 
 .report-section-body {
   font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: #263445;
 }
 
 .report-table {
@@ -246,7 +242,7 @@ select option:disabled,
 .report-table th,
 .report-table td {
   padding: 0.65rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid #D5DCE5;
   text-align: left;
   vertical-align: top;
 }
@@ -254,13 +250,13 @@ select option:disabled,
 .report-table th {
   width: 38%;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.55);
-  background: rgba(0, 0, 0, 0.2);
+  color: #667085;
+  background: #E9EDF2;
 }
 
 .report-table td {
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.02);
+  color: #263445;
+  background: #F7F8FA;
 }
 
 .report-table tr:first-child th,

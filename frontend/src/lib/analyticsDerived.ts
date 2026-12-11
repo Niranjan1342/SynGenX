@@ -41,7 +41,7 @@ function mergeScores(map: Map<string, number>, feature: string, score: number) {
   map.set(feature, Math.max(prev, score))
 }
 
-/** Rank features by target correlation + parsed mutual-information insights. */
+/** Rank features using actual trained model feature importances when available, or correlation + mutual-information insights. */
 export function computeFeatureImportance(input: {
   correlation?: { labels?: string[]; matrix?: number[][] }
   targetColumn?: string | null
@@ -49,9 +49,28 @@ export function computeFeatureImportance(input: {
   models?: {
     best_model?: { name?: string }
     target_column?: string
+    feature_importance?: Array<{ feature: string; importance: number; percent: number }>
   } | null
 }): { rows: FeatureImportanceRow[]; bestModelName: string | null; target: string | null } {
   const target = input.targetColumn ?? input.models?.target_column ?? null
+  const modelFi = input.models?.feature_importance
+  if (Array.isArray(modelFi) && modelFi.length > 0) {
+    const sorted = [...modelFi]
+      .filter((r) => r.feature && Number.isFinite(r.importance))
+      .sort((a, b) => b.importance - a.importance)
+    const total = sorted.reduce((s, r) => s + r.importance, 0) || 1
+    return {
+      rows: sorted.map((r, i) => ({
+        feature: r.feature,
+        score: r.importance,
+        percent: Number.isFinite(r.percent) ? r.percent : (r.importance / total) * 100,
+        isTop: i === 0,
+      })),
+      bestModelName: input.models?.best_model?.name ?? null,
+      target,
+    }
+  }
+
   const scores = new Map<string, number>()
 
   const insightLines = input.insights?.insights ?? []

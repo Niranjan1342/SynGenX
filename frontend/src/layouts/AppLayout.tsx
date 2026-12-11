@@ -20,18 +20,18 @@ export function AppLayout(props: { children: ReactNode; subtitle?: string }) {
   const [navOpen, setNavOpen] = useState(false)
 
   return (
-    <div className="h-full min-h-0">
-      <div className="mx-auto flex h-full min-h-0 max-w-[1600px] overflow-hidden rounded-none md:rounded-3xl md:border md:border-white/10 md:bg-black/10 md:shadow-soft">
+    <div className="h-full min-h-0 bg-[#E9EDF2]">
+      <div className="mx-auto flex h-full min-h-0 max-w-[1600px] overflow-hidden bg-[#E9EDF2]">
         {navOpen ? (
           <button
             type="button"
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] md:hidden"
             aria-label="Close navigation"
             onClick={() => setNavOpen(false)}
           />
         ) : null}
         <Sidebar open={navOpen} onNavigate={() => setNavOpen(false)} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#E9EDF2]">
           <Topbar title={title} subtitle={subtitle} onMenuClick={() => setNavOpen(true)} />
           <main
             className={cn(
@@ -43,8 +43,6 @@ export function AppLayout(props: { children: ReactNode; subtitle?: string }) {
           </main>
         </div>
       </div>
-      <div className="hidden h-6 md:block" />
     </div>
   )
 }
-

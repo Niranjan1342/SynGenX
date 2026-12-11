@@ -195,8 +195,8 @@ export function DashboardPage() {
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="text-sm font-semibold text-white">Dataset Quality Trend</div>
-                <div className="text-sm text-white/55">
+                <div className="text-sm font-semibold text-[#263445]">Dataset Quality Trend</div>
+                <div className="text-sm text-[#667085]">
                   {qualityScore != null ? 'Latest dataset quality snapshot' : 'Upload a dataset to see quality'}
                 </div>
               </div>
@@ -214,9 +214,9 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent className="pt-4">
             {loading ? (
-              <div className="h-[240px] animate-pulse rounded-2xl bg-white/5 sm:h-[280px]" />
+              <div className="h-[240px] animate-pulse rounded-2xl bg-[#E2E8F0] sm:h-[280px]" />
             ) : trend.length === 0 ? (
-              <div className="flex h-[240px] items-center justify-center rounded-2xl border border-dashed border-white/15 text-sm text-white/50 sm:h-[280px]">
+              <div className="flex h-[240px] items-center justify-center rounded-2xl border border-dashed border-[#D5DCE5] text-sm text-[#667085] sm:h-[280px]">
                 No quality data yet
               </div>
             ) : (
@@ -250,7 +250,7 @@ export function DashboardPage() {
                       stroke={CHART_COLORS.primary}
                       strokeWidth={2}
                       fill="url(#scoreFill)"
-                      dot={{ r: 4, fill: '#A5B4FC' }}
+                      dot={{ r: 4, fill: '#355C85' }}
                       activeDot={{ r: 6 }}
                       isAnimationActive
                       animationDuration={700}
@@ -264,18 +264,18 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <div className="text-sm font-semibold text-white">Service Status</div>
-            <div className="text-sm text-white/55">Backend API connectivity</div>
+            <div className="text-sm font-semibold text-[#263445]">Service Status</div>
+            <div className="text-sm text-[#667085]">Backend API connectivity</div>
           </CardHeader>
           <CardContent className="space-y-3 pt-2">
-            <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-white/45">API</div>
+            <div className="rounded-2xl border border-[#D5DCE5] bg-[#E9EDF2] p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">API</div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 {health?.ok ? <Badge tone="success">Online</Badge> : <Badge tone="danger">Offline</Badge>}
-                <div className="truncate text-xs text-white/45">{health?.service ?? 'syngenx-backend'}</div>
+                <div className="truncate text-xs text-[#667085]">{health?.service ?? 'datafabrix-backend'}</div>
               </div>
               {healthError ? (
-                <div className="mt-2 text-xs text-rose-200/80">{healthError}</div>
+                <div className="mt-2 text-xs text-[#B54747]">{healthError}</div>
               ) : null}
             </div>
           </CardContent>
@@ -284,20 +284,20 @@ export function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <div className="text-sm font-semibold text-white">Recent Datasets</div>
-          <div className="text-sm text-white/55">Latest uploads and processing state</div>
+          <div className="text-sm font-semibold text-[#263445]">Recent Datasets</div>
+          <div className="text-sm text-[#667085]">Latest uploads and processing state</div>
         </CardHeader>
         <CardContent className="pt-4">
           {loading ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-12 animate-shimmer rounded-xl bg-white/5" />
+                <div key={i} className="h-12 animate-shimmer rounded-xl bg-[#E2E8F0]" />
               ))}
             </div>
           ) : (
             <DataTable<RecentDataset>
               columns={[
-                { header: 'Name', cell: (r) => <span className="font-medium text-white">{r.name}</span> },
+                { header: 'Name', cell: (r) => <span className="font-medium text-[#263445]">{r.name}</span> },
                 { header: 'Rows', cell: (r) => r.rows.toLocaleString() },
                 { header: 'Cols', cell: (r) => r.cols.toLocaleString() },
                 {

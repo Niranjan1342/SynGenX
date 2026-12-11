@@ -5,10 +5,15 @@ type State = {
   version: number
 }
 
-const STORAGE_KEY = 'syngenx:selectedDatasetId'
+const STORAGE_KEY = 'datafabrix:selectedDatasetId'
+const LEGACY_STORAGE_KEY = 'syngenx:selectedDatasetId'
+
+function getStoredDatasetId(): string | null {
+  return localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY)
+}
 
 let state: State = {
-  selectedDatasetId: localStorage.getItem(STORAGE_KEY),
+  selectedDatasetId: getStoredDatasetId(),
   version: 0,
 }
 
@@ -47,8 +52,8 @@ export function useAppState() {
   // Keep in sync across tabs/windows
   useEffect(() => {
     function onStorage(e: StorageEvent) {
-      if (e.key !== STORAGE_KEY) return
-      state = { ...state, selectedDatasetId: localStorage.getItem(STORAGE_KEY), version: state.version + 1 }
+      if (e.key !== STORAGE_KEY && e.key !== LEGACY_STORAGE_KEY) return
+      state = { ...state, selectedDatasetId: getStoredDatasetId(), version: state.version + 1 }
       emit()
     }
     window.addEventListener('storage', onStorage)

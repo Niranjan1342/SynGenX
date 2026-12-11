@@ -7,8 +7,8 @@ export function NotFoundPage() {
     <div className="mx-auto max-w-xl">
       <Card>
         <CardHeader>
-          <div className="text-sm font-semibold text-white">Page not found</div>
-          <div className="text-sm text-white/55">The page you’re looking for doesn’t exist.</div>
+          <div className="text-sm font-semibold text-[#263445]">Page not found</div>
+          <div className="text-sm text-[#667085]">The page you’re looking for doesn’t exist.</div>
         </CardHeader>
         <CardContent className="pt-4">
           <Link to="/">
@@ -19,4 +19,3 @@ export function NotFoundPage() {
     </div>
   )
 }
-

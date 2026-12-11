@@ -1,0 +1,157 @@
+===============================================================================
+               DataFabriX - STEP-BY-STEP RUN INSTRUCTIONS
+===============================================================================
+
+DataFabriX consists of 3 microservices that run together:
+ 1. AI Engine  : Python FastAPI ML server    (Port 8000)
+ 2. Backend    : Node.js Express API         (Port 4000)
+ 3. Frontend   : React + Vite + Tailwind UI  (Port 5173)
+
+-------------------------------------------------------------------------------
+PREREQUISITES
+-------------------------------------------------------------------------------
+Ensure the following tools are installed on your machine:
+ - Node.js: v18+ or v20+  (check with: node -v)
+ - npm    : v9+           (check with: npm -v)
+ - Python : v3.10 - v3.12 (check with: python --version)
+ - Git    : installed
+
+-------------------------------------------------------------------------------
+STEP 1: SUPABASE SETUP (Database & Storage)
+-------------------------------------------------------------------------------
+ 1. Go to https://supabase.com and create/sign-in to your account.
+ 2. Create a New Project.
+ 3. Database Tables Setup:
+    - Open SQL Editor in Supabase.
+    - Copy the contents of database/supabase/schema.sql from this project.
+    - Paste into the SQL Editor and click "Run".
+    - This creates tables: users, datasets, analysis_results, synthetic_datasets, reports.
+
+ 4. Storage Buckets Setup:
+    - Go to Storage in Supabase -> Create 3 private buckets (exact names):
+        a) datasets
+        b) synthetic-datasets
+        c) reports
+
+ 5. Copy API Credentials:
+    - Go to Project Settings -> API in Supabase.
+    - Copy your:
+        - Project URL (SUPABASE_URL)
+        - Anon Public Key (SUPABASE_ANON_KEY)
+        - Service Role Key (SUPABASE_SERVICE_ROLE_KEY)
+
+-------------------------------------------------------------------------------
+STEP 2: CONFIGURING ENVIRONMENT VARIABLES (.env)
+-------------------------------------------------------------------------------
+
+1. Backend Environment (.env):
+   Navigate to backend/ directory and check or create backend/.env:
+
+   PORT=4000
+   NODE_ENV=development
+   SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+   SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
+   SUPABASE_DATASETS_BUCKET=datasets
+   SUPABASE_SYNTHETIC_BUCKET=synthetic-datasets
+   SUPABASE_REPORTS_BUCKET=reports
+   AI_ENGINE_URL=http://localhost:8000
+   WEB_ORIGIN=http://localhost:5173
+
+2. Frontend Environment (.env):
+   Navigate to frontend/ directory and check or create frontend/.env:
+
+   VITE_API_BASE_URL=http://localhost:4000/api
+   VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+
+3. AI Engine Environment (.env):
+   Navigate to ai_engine/ directory and check or create ai_engine/.env:
+
+   PORT=8000
+   HOST=0.0.0.0
+
+-------------------------------------------------------------------------------
+STEP 3: RUNNING THE APPLICATION (3 TERMINALS)
+-------------------------------------------------------------------------------
+
+Open 3 separate terminal windows / PowerShell windows in the project root folder.
+
+-----------------------------------
+TERMINAL 1: AI Engine (Python)
+-----------------------------------
+Command sequence (Windows PowerShell):
+
+  cd ai_engine
+  python -m venv .venv
+  .\.venv\Scripts\activate
+  pip install -r requirements.txt
+  python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+When running successfully, it outputs:
+  INFO: Uvicorn running on http://0.0.0.0:8000
+Verify Health: Open http://localhost:8000/health in browser (returns {"ok":true,...})
+
+
+-----------------------------------
+TERMINAL 2: Backend (Node.js)
+-----------------------------------
+Command sequence:
+
+  cd backend
+  npm install
+  npm run dev
+
+When running successfully, it outputs:
+  DataFabriX backend listening on http://localhost:4000
+Verify Health: Open http://localhost:4000/health in browser (returns {"ok":true,...})
+
+
+-----------------------------------
+TERMINAL 3: Frontend (React + Vite)
+-----------------------------------
+Command sequence:
+
+  cd frontend
+  npm install
+  npm run dev
+
+When running successfully, it outputs:
+  Local: http://localhost:5173/
+
+-------------------------------------------------------------------------------
+STEP 4: USING THE APPLICATION
+-------------------------------------------------------------------------------
+
+1. Open http://localhost:5173 in your web browser.
+2. Go to "Upload & Generate":
+   - Select and upload a CSV dataset.
+   - Pick the target column (used for model training).
+   - Click "Upload to Supabase".
+   - Specify number of synthetic rows -> Click "Generate synthetic & train models".
+3. Explore Dashboard & Features:
+   - Dashboard: High-level metrics, dataset statistics.
+   - Analytics: Data profiling, correlations, distribution graphs.
+   - Model Training & Model Comparison: AutoML accuracy/score comparisons.
+   - Recommendation: Model selection guidance.
+   - Reports: Download generated PDF analytical reports.
+
+-------------------------------------------------------------------------------
+TROUBLESHOOTING & COMMON ISSUES
+-------------------------------------------------------------------------------
+1. "Supabase is not configured":
+   - Ensure backend/.env contains valid SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+   - Restart backend server.
+
+2. Storage upload fails:
+   - Make sure bucket names 'datasets', 'synthetic-datasets', and 'reports' match in Supabase.
+
+3. ModuleNotFoundError in Python AI Engine:
+   - Make sure virtual environment is activated (.\.venv\Scripts\activate).
+   - Run: pip install -r requirements.txt
+
+4. Frontend cannot reach backend API:
+   - Verify backend is running on port 4000.
+   - Verify VITE_API_BASE_URL=http://localhost:4000/api in frontend/.env.
+
+===============================================================================

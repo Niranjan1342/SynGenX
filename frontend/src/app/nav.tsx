@@ -6,6 +6,7 @@ import {
   FlaskConical,
   Home,
   LineChart,
+  Sparkles,
   Upload,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
@@ -20,6 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', Icon: Home },
   { label: 'Upload & Generate', to: '/upload', Icon: Upload },
   { label: 'Analytics', to: '/analytics', Icon: BarChart3 },
+  { label: 'Dataset Intelligence', to: '/intelligence', Icon: Sparkles },
   { label: 'Synthetic Generator', to: '/upload', Icon: Database },
   { label: 'Model Training', to: '/training', Icon: FlaskConical },
   { label: 'Model Comparison', to: '/models', Icon: LineChart },

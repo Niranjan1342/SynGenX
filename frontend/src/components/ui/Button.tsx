@@ -17,17 +17,16 @@ export function Button(
     <button
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-xl font-medium',
-        'transition-all duration-200 ease-out',
-        'hover:scale-[1.02] active:scale-[0.98]',
-        'focus:outline-none focus:ring-2 focus:ring-indigo-400/60',
-        'disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100',
+        'transition-colors duration-150 ease-out',
+        'focus:outline-none focus:ring-2 focus:ring-[#355C85]/40',
+        'disabled:opacity-55 disabled:cursor-not-allowed',
         size === 'sm' ? 'h-9 px-3 text-sm' : 'h-10 px-4 text-sm',
         variant === 'primary' &&
-          'bg-indigo-500 text-white hover:bg-indigo-400 shadow-sm shadow-indigo-500/20',
+          'bg-[#355C85] text-white hover:bg-[#2B4B6E] shadow-sm',
         variant === 'secondary' &&
-          'bg-white/10 text-white hover:bg-white/15 border border-white/10',
-        variant === 'ghost' && 'bg-transparent text-white hover:bg-white/10',
-        variant === 'danger' && 'bg-rose-500 text-white hover:bg-rose-400',
+          'bg-[#F7F8FA] text-[#263445] hover:bg-[#EAF0F6] border border-[#D5DCE5]',
+        variant === 'ghost' && 'bg-transparent text-[#263445] hover:bg-[#EAF0F6]',
+        variant === 'danger' && 'bg-[#B54747] text-white hover:bg-[#9E3B3B] shadow-sm',
         className,
       )}
       disabled={disabled || loading}
@@ -38,4 +37,3 @@ export function Button(
     </button>
   )
 }
-
