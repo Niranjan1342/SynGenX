@@ -178,7 +178,7 @@ The model logic in [ai_engine/app/modules/automl.py](ai_engine/app/modules/autom
 - splits the data into train/test sets
 - preprocesses numeric and categorical columns
 - tries multiple model types
-- tunes a Random Forest model using Optuna
+- tunes a Random Forest model using Optuna - Tree Structured Parzen Estimator ( find the best settings (like n_estimators, max_depth, and min_samples_split) to improve model accuracy and generalization. )
 - compares model performance
 - picks the best model based on accuracy or R² depending on the problem type
 
